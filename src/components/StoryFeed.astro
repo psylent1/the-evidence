@@ -1,0 +1,16 @@
+---
+import {latest,type RecordEntry} from '../content.mts';
+const {reports} = Astro.props as {reports: RecordEntry[]};
+---
+<section class="register" data-feed="reporting" data-empty="No verified reports have been published yet.">
+  <div><h2>Reporting</h2><label>Story feed <select disabled><option value="new">New</option><option value="popular">Popular</option><option value="interests">My interests</option></select></label></div>
+  <div><label hidden>Places, topics or keywords, separated by commas <input maxlength="300" placeholder="Housing, Kyoto, climate" /></label>
+  <p role="status">{reports.length ? 'Newest reports first.' : 'No verified reports have been published yet.'}</p>
+  <div data-items>{reports.slice().sort((a,b)=>latest(b).date.localeCompare(latest(a).date)).map(record=>{
+    const v=latest(record);
+    return <article data-date={v.date} data-search={[v.title,v.summary,...(v.discovery?.tags || [])].join(' ')} data-coverage={JSON.stringify(v.discovery?.coverage || [])}>
+      <time datetime={v.date}>{v.date}</time><h3><a href={'/records/'+record.slug+'/'}>{v.title}</a></h3><p>{v.summary}</p>
+    </article>
+  })}</div></div>
+</section>
+<script is:inline src="/feed.js" defer></script>

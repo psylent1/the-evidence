@@ -24,7 +24,7 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
 <header>
   <div class="wrap newspaper">
     <a href="/" class="nameplate">{brand.name}</a>
-    <div class="folio"><span>Israel, the Middle East &amp; international affairs</span><button id="theme" hidden type="button" aria-label="Switch color theme">Light / dark</button></div>
+    <div class="folio"><span>Local, national &amp; international reporting</span><button id="theme" hidden type="button" aria-label="Switch color theme">Light / dark</button></div>
   </div>  <nav aria-label="Main navigation" class="wrap main-nav">
     {nav.map(([href, label]) => <a href={href} aria-current={(href === '/' ? Astro.url.pathname === '/' : Astro.url.pathname.startsWith(href)) ? 'page' : undefined}>{label}</a>)}
     <a class="nav-submit" href="/submit/">Submit evidence</a>

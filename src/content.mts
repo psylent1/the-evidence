@@ -1,7 +1,7 @@
 export const brand = {
   name: 'The Evidence',
   slogan: 'Facts first. Evidence always.',
-  description: 'An evidence-first newsroom covering Israel, the Middle East and international affairs.',
+  description: 'An evidence-first newsroom covering local, national and international affairs worldwide.',
 };
 export const sources = [
   {
@@ -35,6 +35,7 @@ export type Version = {
   number: number; date: string; kind: 'initial' | 'amendment' | 'correction' | 'retraction';
   note: string; title: string; summary: string; paragraphs: string[]; claims: Claim[];
   assets: string[];
+  discovery?: {tags: string[]; coverage: {publisher: string; date: string; url: string}[]};
   review?: { editor: string; factChecker: string; rightsReviewer: string; terminologyReviewer: string; approved: boolean };
 };
 export type RecordEntry = { slug: string; kind: 'demo' | 'report'; versions: Version[] };

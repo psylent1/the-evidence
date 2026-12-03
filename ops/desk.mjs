@@ -1,5 +1,5 @@
 import {buildBrief,suggestChecks} from './brief.mjs';
-import {mkdirSync, writeFileSync, renameSync} from 'node:fs';
+import {copyFileSync,mkdirSync, writeFileSync, renameSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {feeds, openDesk, poll} from './engine.mjs';
@@ -20,10 +20,20 @@ const health = () => feeds.map(feed => {
 });
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function render() {
-  const list = pending();
+  const list = pending().map(l=>({...l,item:JSON.parse(l.payload)}));
+  const key = title=>title.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const families={ynetnews:'ynet','bbc-ar':'bbc','france24-ar':'france24',rfi:'france24','aljazeera-ar':'aljazeera'};
+  const coverage=new Map();
+  for(const row of db.prepare('SELECT source,payload,max(version) FROM leads GROUP BY source,id').all()) {
+    const item=JSON.parse(row.payload);
+    const headline=key(item.label);
+    if(!coverage.has(headline)) coverage.set(headline,[]);
+    coverage.get(headline).push({publisher:families[row.source] || row.source,date:item.date});
+  }
+  copyFileSync(new URL('../public/feed.js',import.meta.url),join(dir,'feed.js'));
   const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="300"><title>Editorial desk</title><style>body{max-width:62rem;margin:3rem auto;padding:0 1rem;background:#faf8f1;color:#242427;font:1rem/1.6 system-ui}h1,h2,h3{font-family:Georgia,serif}article{border-top:1px solid #aaa;padding:.5rem 0}small{color:#585858}a{color:#863818}</style><h1>Editorial desk</h1><p>Private working queue · snapshot ${escape(new Date().toISOString())}. Hourly checks are overdue if this timestamp is more than two hours old.</p>
-    <h2>Source health</h2>${health().map(h=>`<article><strong>${escape(h.source)} · ${escape(h.status)}</strong><br>Last successful check: ${escape(h.lastSuccess || 'none')}<br>${escape(h.detail)}</article>`).join('')}
-    <h2>Awaiting review · ${list.length}</h2>${list.map(l=>{const p=JSON.parse(l.payload);return `<article><small>Ticket ${l.ticket} · ${escape(l.source)} · v${l.version} · ${escape(p.date)}</small><h3><a href="${escape(p.url)}" rel="noreferrer">${escape(p.label)}</a></h3><p>${escape(p.review)}</p></article>`}).join('') || '<p>No pending leads.</p>'}</html>`;
+    <details><summary>Source health</summary>${health().map(h=>`<article><strong>${escape(h.source)} · ${escape(h.status)}</strong><br>Last successful check: ${escape(h.lastSuccess || 'none')}<br>${escape(h.detail)}</article>`).join('')}
+    </details><section data-feed="desk" data-empty="No pending leads."><label>Story feed <select disabled><option value="new">New</option><option value="popular">Popular</option><option value="interests">My interests</option></select></label> <label hidden>Topics, places or keywords <input maxlength="300" placeholder="Comma-separated interests"></label><p role="status"></p><h2>Awaiting review · ${list.length}</h2><div data-items>${list.map(l=>{const p=l.item;const source=feeds.find(f=>f.id===l.source);return `<article data-search="${escape([p.label,source?.name,source?.region,source?.language].join(" "))}" data-date="${escape(p.date)}" data-coverage="${escape(JSON.stringify(coverage.get(key(p.label))||[]))}"><small>Ticket ${l.ticket} · ${escape(l.source)} · v${l.version} · ${escape(p.date)}</small><h3><a href="${escape(p.url)}" rel="noreferrer">${escape(p.label)}</a></h3><p>${escape(p.review)}</p></article>`}).join('')}</div></section><script src="feed.js" defer></script></html>`;
   const temp = join(dir,'desk-'+process.pid+'.tmp');
   writeFileSync(temp,html);
   renameSync(temp,join(dir,'index.html'));

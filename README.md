@@ -2,7 +2,7 @@
 
 **Facts first. Evidence always.**
 
-An English-language, evidence-first newsroom for Israel, the Middle East and international affairs. This release ships a clearly labeled demonstration dossier and no real news reports. The name, strapline and site description live in `src/content.mts`.
+An English-language, evidence-first newsroom covering local, national and international news worldwide. This release ships a clearly labeled demonstration dossier and no real news reports. The name, strapline and site description live in `src/content.mts`.
 
 ## Run locally
 

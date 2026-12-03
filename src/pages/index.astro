@@ -1,4 +1,5 @@
 ---
+import StoryFeed from '../components/StoryFeed.astro';
 import Shell from '../layouts/Shell.astro';
 import {records, latest, verdicts} from '../content.mts';
 const demo = records.find(item => item.kind === 'demo')!;
@@ -27,5 +28,5 @@ const reports = records.filter(item => item.kind === 'report' && latest(item).ki
   <div><h2>Revision ledger</h2><p>Changes to the demonstration dossier.</p></div>
   <ol>{demo.versions.slice().reverse().map(v => <li><time datetime={v.date}>{v.date}</time><div><a href={root+'v/'+v.number+'/'}>Version {v.number} · {v.kind}</a><p>{v.note}</p></div></li>)}</ol>
 </section>
-<section class="register"><div><h2>Reporting</h2></div><div>{reports.length ? reports.map(r => <p><a href={'/records/'+r.slug+'/'}>{latest(r).title}</a></p>) : <p>No verified reports have been published.</p>}</div></section>
+<StoryFeed reports={reports} />
 </Shell>
