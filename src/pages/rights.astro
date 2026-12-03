@@ -1,0 +1,12 @@
+---
+import Shell from '../layouts/Shell.astro';
+import {rights} from '../content.mts';
+---
+<Shell title="Rights registry">
+<div class="page-head"><span class="eyebrow">COPYRIGHT &amp; REUSE</span><h1>Rights registry</h1><p>Publication permissions for the artwork and material we use.</p></div>
+<div class="prose"><p>Write original copy and link to source material. Screen each asset for documented commercial use, modifications, attribution, license obligations and third-party rights. Hold any material with unclear rights. Quotations require a documented editorial and rights decision before publication. Public access and permission for collection, AI processing or republication are considered independently.</p>
+<p>Rights complaints follow the <a href="/submit/?reason=rights">evidence intake process</a> when open. Editors review documentation and may remove disputed material under the takedown procedure while recording the reason in public.</p></div>
+<div class="ledger">{rights.map(item => <article id={item.id}><h2>{item.name}</h2><dl>
+<dt>Creator</dt><dd>{item.creator}</dd><dt>Origin</dt><dd>{item.origin}</dd><dt>Rights basis</dt><dd>{item.basis}</dd><dt>Credit</dt><dd>{item.credit}</dd><dt>Use</dt><dd>{item.restrictions}</dd><dt>Checked</dt><dd>{item.checked}</dd>
+</dl></article>)}</div>
+</Shell>

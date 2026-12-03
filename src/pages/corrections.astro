@@ -1,0 +1,18 @@
+---
+import Shell from '../layouts/Shell.astro';
+import {records} from '../content.mts';
+const changes = records.flatMap(record => record.versions.slice(1).map(version => ({record, version})))
+  .sort((a,b) => b.version.date.localeCompare(a.version.date) || b.version.number - a.version.number);
+---
+<Shell title="Corrections and changes">
+<div class="page-head"><span class="eyebrow">ACCOUNTABILITY</span><h1>Corrections and changes</h1><p>Public amendments, factual corrections and retractions, with dated snapshots.</p></div>
+{!changes.some(({record, version}) => record.kind === 'report' && version.kind === 'correction') && <p class="notice">No factual corrections to verified reporting have been published.</p>}
+<div class="ledger">{changes.map(({record, version}) => {
+  const path = '/records/' + record.slug + '/v/';
+  return <article>
+    <p class="eyebrow">{record.kind === 'demo' ? 'DEMONSTRATION · ' : ''}{version.kind} · <time datetime={version.date}>{version.date}</time></p>
+    <h2>{version.title}</h2><p>{version.note}</p>
+    <a href={path + (version.number - 1) + '/'}>Previous snapshot</a> · <a href={path + version.number + '/'}>Updated snapshot</a>
+  </article>;
+})}</div>
+</Shell>

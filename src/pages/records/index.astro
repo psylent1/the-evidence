@@ -1,0 +1,11 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import {records, latest} from '../../content.mts';
+---
+<Shell title="Evidence records">
+<div class="page-head"><span class="eyebrow">THE PUBLIC RECORD</span><h1>Evidence records</h1><p>Read the claims, supporting material and changes behind each dossier.</p></div>
+<div class="ledger">{records.map(record => {const v = latest(record); return <article>
+  <p class="eyebrow">{record.kind === 'demo' ? 'DEMONSTRATION' : 'REPORT'} · {v.kind === 'retraction' ? 'RETRACTED' : 'VERSION ' + v.number}</p>
+  <h2><a href={'/records/' + record.slug + '/'}>{v.title}</a></h2><p>{v.summary}</p>
+</article>})}</div>
+</Shell>

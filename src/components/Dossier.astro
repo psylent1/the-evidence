@@ -1,0 +1,41 @@
+---
+import Shell from '../layouts/Shell.astro';
+import {latest, rights, sources, verdicts, type RecordEntry, type Version} from '../content.mts';
+const {record, version, archive = false} = Astro.props as {record: RecordEntry; version: Version; archive?: boolean};
+const root = '/records/' + record.slug + '/';
+const current = latest(record);
+---
+<Shell title={version.title + (archive ? ' · v' + version.number : '')} description={version.summary} demo={record.kind === 'demo' || archive}>
+  <div class="page-head">
+    <a href="/records/">All evidence records</a>
+    <p class="eyebrow">{record.kind === 'demo' ? 'DEMONSTRATION · ' : ''}{archive ? 'ARCHIVED SNAPSHOT · ' : ''}VERSION {version.number} · <time datetime={version.date}>{version.date}</time></p>
+    <h1>{version.title}</h1><p>{version.summary}</p>
+  </div>
+  <div class="dossier">
+    <div>
+      {current.kind === 'retraction' && <p class="notice"><strong>Retracted.</strong> {current.note}</p>}
+      {archive && <p class="notice">Historical snapshot. <a href={root}>Read the current version</a>.</p>}
+      {record.kind === 'demo' && <p class="notice">Demonstration. This record contains no reporting about a real event.</p>}
+      {version.paragraphs.map(paragraph => <p>{paragraph}</p>)}
+      <h2>Claim evidence</h2>
+      {version.claims.map(claim => <article class="claim" id={claim.id}>
+        <div class="eyebrow">{verdicts[claim.verdict]}</div>
+        <h3>{claim.text}</h3><p>{claim.reasoning}</p>
+        {claim.evidence.length ? <ul>{claim.evidence.map(edge => {
+          const source = sources.find(item => item.id === edge.source)!;
+          return <li><a href={'/sources/#' + source.id}>{source.name}</a> · {edge.role} · {edge.locator}<br />{edge.note}<br /><small>Origin: {edge.origin}</small></li>;
+        })}</ul> : <p class="muted">No evidence entries in this snapshot.</p>}
+        <a href={'/submit/?record=' + record.slug + '&claim=' + claim.id}>Challenge this claim</a>
+      </article>)}
+    </div>
+    <aside>
+      <h2>Version history</h2>
+      <ol class="versions" reversed>{record.versions.slice().reverse().map(item => <li>
+        <a href={root + 'v/' + item.number + '/'}>Version {item.number}</a> · {item.kind}<br />
+        <time datetime={item.date}>{item.date}</time><p>{item.note}</p>
+      </li>)}</ol>
+      {version.review && <div><h2>Editorial review</h2><p>Editor: {version.review.editor}<br/>Fact checker: {version.review.factChecker}<br/>Rights: {version.review.rightsReviewer}<br/>Terminology: {version.review.terminologyReviewer}</p></div>}
+      {version.assets.length > 0 && <div><h2>Rights records</h2>{version.assets.map(asset => <p><a href={'/rights/#' + asset}>{rights.find(item => item.id === asset)?.name}</a></p>)}</div>}
+    </aside>
+  </div>
+</Shell>

@@ -1,0 +1,40 @@
+---
+import {brand} from '../content.mts';
+import '../style.css';
+const {title, description = brand.description, demo = false} = Astro.props;
+const nav = [['/', 'Front page'], ['/records/', 'Evidence records'], ['/sources/', 'Sources'], ['/corrections/', 'Corrections'], ['/methodology/', 'Methodology']];
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title ? title + ' | ' + brand.name : brand.name} />
+  <meta property="og:description" content={description} />
+  {canonical && <link rel="canonical" href={canonical} />}
+  {demo && <meta name="robots" content="noindex" />}
+  <title>{title ? title + ' | ' + brand.name : brand.name}</title>
+  <script is:inline src="/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap newspaper">
+    <a href="/" class="nameplate">{brand.name}</a>
+    <div class="folio"><span>Israel, the Middle East &amp; international affairs</span><button id="theme" hidden type="button" aria-label="Switch color theme">Light / dark</button></div>
+  </div>  <nav aria-label="Main navigation" class="wrap main-nav">
+    {nav.map(([href, label]) => <a href={href} aria-current={(href === '/' ? Astro.url.pathname === '/' : Astro.url.pathname.startsWith(href)) ? 'page' : undefined}>{label}</a>)}
+    <a class="nav-submit" href="/submit/">Submit evidence</a>
+  </nav>
+</header>
+<main class="wrap" id="main"><slot /></main>
+<footer><div class="wrap foot">
+  <div><a href="/" class="brand">{brand.name}<i>.</i></a><p>{brand.slogan}</p></div>
+  <nav aria-label="Publication policies"><a href="/terminology/">Terminology</a><a href="/rights/">Rights registry</a><a href="/submit/">Evidence submissions</a></nav>
+  <p>Open-source newsroom · English edition</p>
+</div></footer>
+</body>
+</html>

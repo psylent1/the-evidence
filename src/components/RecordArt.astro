@@ -1,0 +1,10 @@
+---
+const {compact = false} = Astro.props;
+---
+<div class:list={['record-art', {compact}]} aria-hidden="true">
+  <div class="art-grid"></div>
+  <div class="art-sheet sheet-back"><span></span><span></span><span></span></div>
+  <div class="art-sheet sheet-front"><b>PUBLIC<br/>RECORD</b><span></span><span></span><span></span><small>EVIDENCE DOSSIER</small></div>
+  <div class="art-lens"></div>
+  <div class="art-tab">THE EVIDENCE</div>
+</div>

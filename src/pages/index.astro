@@ -1,0 +1,31 @@
+---
+import Shell from '../layouts/Shell.astro';
+import {records, latest, verdicts} from '../content.mts';
+const demo = records.find(item => item.kind === 'demo')!;
+const current = latest(demo);
+const root = '/records/' + demo.slug + '/';
+const claim = current.claims[0]!;
+const reports = records.filter(item => item.kind === 'report' && latest(item).kind !== 'retraction');
+---
+<Shell>
+<div class="spread">
+  <article class="feature">
+    <p class="rubric">Demonstration dossier</p>
+    <h1><a href={root}>Two sources.<br/><em>One origin?</em></a></h1>
+    <p class="standfirst">Follow the citations back to the witness, document or dispatch. A translation and a reprint can carry the same observation around the world.</p>
+    <a class="read" href={root}>Read the dossier</a>
+  </article>
+  <aside class="margin-note">
+    <h2>Inside the record</h2>
+    <dl><dt>Claim under review</dt><dd>{claim.text.replace('Example question: do','Do')}</dd>
+    <dt>Assessment</dt><dd>{verdicts[claim.verdict]}</dd></dl>
+    <p>This exercise contains no source documents. The question remains open.</p>
+    <a href={root + '#' + claim.id}>Inspect the claim</a>
+  </aside>
+</div>
+<section class="register">
+  <div><h2>Revision ledger</h2><p>Changes to the demonstration dossier.</p></div>
+  <ol>{demo.versions.slice().reverse().map(v => <li><time datetime={v.date}>{v.date}</time><div><a href={root+'v/'+v.number+'/'}>Version {v.number} · {v.kind}</a><p>{v.note}</p></div></li>)}</ol>
+</section>
+<section class="register"><div><h2>Reporting</h2></div><div>{reports.length ? reports.map(r => <p><a href={'/records/'+r.slug+'/'}>{latest(r).title}</a></p>) : <p>No verified reports have been published.</p>}</div></section>
+</Shell>

@@ -1,0 +1,9 @@
+---
+import Dossier from '../../../components/Dossier.astro';
+import {records, latest} from '../../../content.mts';
+export function getStaticPaths() {
+  return records.map(record => ({params: {slug: record.slug}, props: {record}}));
+}
+const {record} = Astro.props;
+---
+<Dossier record={record} version={latest(record)} />

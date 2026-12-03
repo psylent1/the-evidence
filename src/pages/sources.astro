@@ -1,0 +1,16 @@
+---
+import {catalog} from '../../ops/catalog.mjs';
+import Shell from '../layouts/Shell.astro';
+import {sources} from '../content.mts';
+---
+<Shell title="Source registry">
+<div class="page-head"><span class="eyebrow">PROVENANCE</span><h1>Source registry</h1><p>What each source can establish, and what we may do with its material.</p></div>
+<div class="ledger">{sources.map(source => <article id={source.id}>
+<p class="eyebrow">{source.kind}</p><h2>{source.name}</h2><p>{source.scope}</p>
+<p><a href={source.url}>{source.title}</a></p>
+<dl><dt>Reliability review</dt><dd>{source.rating}</dd><dt>Collection</dt><dd>{source.collection}</dd><dt>AI processing</dt><dd>{source.ai}</dd><dt>Republication</dt><dd>{source.reuse}</dd><dt>Commercial use</dt><dd>{source.commercial}</dd><dt>Record checked</dt><dd>{source.checked}</dd></dl>
+</article>)}</div>
+<section class="ledger"><h2>Newsroom monitoring directory</h2>
+<p>The desk checks enabled publisher feeds hourly alongside the Federal Register and USGS APIs. These are discovery channels. Separate language editions may share reporting. Every published claim needs its own provenance and rights review.</p>
+{[true,false].map(enabled=><details open={enabled}><summary>{enabled ? 'Enabled publisher feeds' : 'Awaiting feed verification'} ({catalog.filter(item=>item.enabled===enabled).length})</summary><ul>{catalog.filter(item=>item.enabled===enabled).map(item=><li><a href={item.url}>{item.name}</a> · {item.region} · {item.language}</li>)}</ul></details>)}
+</section></Shell>

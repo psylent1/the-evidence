@@ -1,0 +1,11 @@
+---
+import Dossier from '../../../../components/Dossier.astro';
+import {records} from '../../../../content.mts';
+export function getStaticPaths() {
+  return records.flatMap(record => record.versions.map(version => ({
+    params: {slug: record.slug, version: String(version.number)}, props: {record, version},
+  })));
+}
+const {record, version} = Astro.props;
+---
+<Dossier record={record} version={version} archive />

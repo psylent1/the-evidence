@@ -1,0 +1,28 @@
+---
+import Shell from '../layouts/Shell.astro';
+import {records, latest} from '../content.mts';
+const targets = records.flatMap(record => latest(record).claims.map(claim => ({
+  id: record.slug + ':' + claim.id, title: latest(record).title + ' · ' + claim.id,
+})));
+---
+<Shell title="Submit evidence">
+<div class="page-head"><span class="eyebrow">READER SUBMISSIONS</span><h1>Submit evidence</h1><p>Challenge a specific claim or flag a rights concern. Submissions go to a private review queue when intake is open.</p></div>
+<div class="prose">
+<p>Editors group duplicates and assess the material on its merits. Please omit private identifying details, contact information and sensitive source material.</p>
+<p id="intake-status" class="notice" role="status">Evidence intake is closed on this site unless the private review service is available.</p>
+<form id="evidence-form">
+<fieldset id="intake-fields" disabled>
+<legend>Evidence submission form</legend>
+<label for="target">Claim</label>
+<select id="target" name="target" required><option value="">Select a claim</option>{targets.map(item => <option value={item.id}>{item.title}</option>)}<option value="publication:rights">Publication rights concern</option></select>
+<label for="reason">Reason</label>
+<select id="reason" name="reason" required><option value="fact">Factual error</option><option value="context">Missing context</option><option value="source">Source provenance</option><option value="translation">Translation</option><option value="new">New evidence</option><option value="rights">Copyright or rights</option></select>
+<label for="url">Supporting material URL</label><input type="url" id="url" name="url" required maxlength="1000" placeholder="https://" />
+<label for="note">What should an editor review?</label><textarea id="note" name="note" required minlength="20" maxlength="2000" rows="5"></textarea>
+<div id="captcha"></div>
+<button class="button" disabled type="submit">Send for private review</button>
+</fieldset>
+</form>
+</div>
+<script is:inline src="/submit.js" defer></script>
+</Shell>
